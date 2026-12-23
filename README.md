@@ -1,6 +1,6 @@
 # Radar de Capacidade
 
-Painel em Power BI que analisa carga de trabalho, estimativas e retrabalho com horas reais de uma empresa de software.
+Painel em Power BI que analisa carga de trabalho, estimativas e retrabalho com horas reais de uma empresa de software, e uma automação em Python que confere registros de horas.
 
 ![Painel Radar de Capacidade 2007](painel.png)
 
@@ -60,7 +60,31 @@ Utilização = DIVIDE([Horas Reais], 1500 * DISTINCTCOUNT(tarefas[DeveloperID]))
 
 Uma tarefa feita por duas pessoas ocupa duas linhas na base. Somar a estimativa diretamente contaria essas horas em dobro: 15.884 em vez de 10.653.
 
-## Como abrir
+## Automação: conferência dos registros de horas
+
+O painel usa dados reais, mas a base pública não traz equipe, custo nem lançamentos diários. Para essa parte, a pasta [`automacao`](automacao) tem um programa em Python com uma **base fictícia** de 8 pessoas.
+
+Ele lê os lançamentos do mês e:
+
+- encontra dias sem lançamento, horas incomuns e uso de categoria genérica;
+- calcula a utilização por pessoa e por equipe e o custo por projeto;
+- escreve rascunhos de lembrete para cada pessoa e um resumo para a liderança.
+
+**Regra principal:** utilização baixa só vira "possível folga" se o registro estiver completo. Se faltarem lançamentos, o aviso é "conferir registro".
+
+**Uso de IA:** os números são calculados em Python. O Gemini só melhora a redação do resumo, que sai junto com os números originais para conferência. Sem chave de API, o programa usa um texto padrão. Nada é enviado automaticamente.
+
+Os resultados de exemplo estão em [`automacao/saida`](automacao/saida).
+
+```bash
+cd automacao
+pip install -r requirements.txt
+python radar_alertas.py
+```
+
+Para ativar a IA, defina a variável de ambiente `GEMINI_API_KEY` antes de rodar.
+
+## Como abrir o painel
 
 1. Baixe `Sip-task-info.csv` e `est-act-dates.csv` no [repositório original](https://github.com/Derek-Jones/SiP_dataset).
 2. Renomeie os arquivos para `tarefas.csv` e `datas.csv`.
@@ -69,7 +93,7 @@ Uma tarefa feita por duas pessoas ocupa duas linhas na base. Somar a estimativa 
 
 O arquivo `.pbit` contém o modelo e os gráficos, sem os dados.
 
-## Fonte e licença dos dados
+## Fonte e licença dos dados do painel
 
 **SiP Task Effort Estimation**, 2019, Dr Stephen Cullum / Software in Partnership Limited. Licença [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
